@@ -1,0 +1,91 @@
+{
+  "doutrinas": [
+    {
+      "id": "cristologia",
+      "nome": "Cristologia",
+      "categoria": "Quem é Jesus",
+      "resumo": "Estudo da pessoa e da obra de Jesus Cristo. O cristianismo histórico confessa que Jesus é plenamente Deus e plenamente homem, uma só pessoa com duas naturezas.",
+      "pontos": [
+        "Divindade: João apresenta Jesus como a Palavra que era Deus (Jo 1:1) e registra Tomé chamando-o \"Senhor meu e Deus meu\" (Jo 20:28).",
+        "Humanidade: a Palavra se fez carne (Jo 1:14). Jesus se cansa, chora e morre de verdade (Jo 4:6; 11:35; 19:30).",
+        "Preexistência: \"antes que Abraão existisse, eu sou\" (Jo 8:58) ecoa o nome de Deus em Êxodo 3:14.",
+        "Concílio de Calcedônia (451): duas naturezas \"sem confusão, sem mudança, sem divisão, sem separação\"."
+      ],
+      "versos": ["John.1.1", "John.1.14", "John.1.18", "John.5.18", "John.8.58", "John.10.30", "John.20.28", "Col.2.9", "Phil.2.6", "Heb.1.3"],
+      "posicoes": [
+        {"tradicao": "Consenso histórico (católicos, ortodoxos, protestantes)", "resumo": "Aceita Niceia (325) e Calcedônia (451): Jesus é verdadeiro Deus e verdadeiro homem."},
+        {"tradicao": "Debate dentro do protestantismo", "resumo": "Discute-se o sentido de Filipenses 2:7 (\"esvaziou-se\"): se Cristo deixou de usar alguns atributos ou apenas os velou. É a chamada discussão sobre a kenosis."}
+      ]
+    },
+    {
+      "id": "trindade",
+      "nome": "Trindade",
+      "categoria": "Quem é Deus",
+      "resumo": "Há um só Deus, que existe eternamente em três pessoas: Pai, Filho e Espírito Santo. As três são distintas entre si, iguais em natureza e glória.",
+      "pontos": [
+        "Um só Deus: a Escritura afirma o monoteísmo do começo ao fim (Dt 6:4; 1Co 8:4).",
+        "Distinção: em Jo 1:1 a Palavra \"estava junto de Deus\" (distinção) e \"era Deus\" (mesma natureza).",
+        "O Espírito é pessoa: Jesus fala do Consolador que ensina, testemunha e guia (Jo 14:26; 15:26; 16:13).",
+        "A fórmula batismal reúne os três sob um só nome (Mt 28:19).",
+        "Credo Niceno-Constantinopolitano (325/381): o Filho é \"da mesma substância do Pai\" e o Espírito é adorado e glorificado com o Pai e o Filho."
+      ],
+      "versos": ["John.1.1", "John.14.16", "John.14.26", "John.15.26", "John.16.13", "Matt.28.19", "2Cor.13.14", "Deut.6.4"],
+      "posicoes": [
+        {"tradicao": "Consenso histórico (católicos, ortodoxos, protestantes)", "resumo": "Confessa a Trindade conforme os credos de Niceia e Constantinopla."},
+        {"tradicao": "Oriente e Ocidente", "resumo": "Divergem sobre a cláusula Filioque: se o Espírito procede do Pai \"e do Filho\" (Ocidente) ou do Pai (Oriente ortodoxo)."},
+        {"tradicao": "Grupos não trinitários", "resumo": "Unicistas e unitaristas, entre outros, rejeitam a Trindade. Ficam fora da ortodoxia definida pelos credos antigos."}
+      ]
+    },
+    {
+      "id": "bibliologia",
+      "nome": "Bibliologia",
+      "categoria": "A Escritura",
+      "resumo": "Estudo da Bíblia como Palavra de Deus: sua inspiração, autoridade, suficiência e o modo de interpretá-la.",
+      "pontos": [
+        "Inspiração: toda a Escritura é \"soprada por Deus\" (2Tm 3:16).",
+        "Autoridade: Jesus diz que \"a Escritura não pode ser anulada\" (Jo 10:35).",
+        "Propósito: João escreve \"para que creiais que Jesus é o Cristo\" (Jo 20:31).",
+        "A Escritura aponta para Cristo (Jo 5:39; Lc 24:27)."
+      ],
+      "versos": ["John.5.39", "John.10.35", "John.17.17", "John.20.31", "2Tim.3.16", "2Pet.1.21", "Luke.24.27", "Ps.119.105"],
+      "posicoes": [
+        {"tradicao": "Protestantes (Sola Scriptura)", "resumo": "A Escritura é a autoridade final em fé e prática; a tradição é útil, mas submetida a ela."},
+        {"tradicao": "Católicos e ortodoxos", "resumo": "Escritura e Tradição sagrada caminham juntas; a Igreja interpreta com autoridade."},
+        {"tradicao": "Debate evangélico", "resumo": "Inerrância (sem erro em tudo o que afirma) x infalibilidade (sem erro em fé e salvação)."}
+      ]
+    }
+  ],
+  "credos": [
+    {
+      "id": "apostolico",
+      "nome": "Credo Apostólico",
+      "data": "séc. II–VIII (forma final)",
+      "artigos": [
+        {"texto": "Creio em Deus Pai todo-poderoso, criador do céu e da terra.", "versos": ["Gen.1.1"]},
+        {"texto": "E em Jesus Cristo, seu único Filho, nosso Senhor,", "versos": ["John.3.16", "John.20.28"]},
+        {"texto": "que foi concebido pelo Espírito Santo, nasceu da virgem Maria,", "versos": ["Luke.1.35"]},
+        {"texto": "padeceu sob Pôncio Pilatos, foi crucificado, morto e sepultado;", "versos": ["John.19.16", "John.19.42"]},
+        {"texto": "desceu ao mundo dos mortos; ao terceiro dia ressuscitou dos mortos;", "versos": ["1Cor.15.4", "John.20.1"]},
+        {"texto": "subiu ao céu e está sentado à direita de Deus Pai todo-poderoso,", "versos": ["Acts.1.9", "Heb.1.3"]},
+        {"texto": "de onde há de vir para julgar os vivos e os mortos.", "versos": ["John.5.22", "Acts.10.42"]},
+        {"texto": "Creio no Espírito Santo, na santa igreja universal, na comunhão dos santos,", "versos": ["John.14.26", "Eph.4.4"]},
+        {"texto": "na remissão dos pecados, na ressurreição do corpo e na vida eterna. Amém.", "versos": ["John.11.25", "John.17.3"]}
+      ]
+    },
+    {
+      "id": "niceno",
+      "nome": "Credo Niceno-Constantinopolitano",
+      "data": "325 / 381",
+      "artigos": [
+        {"texto": "Cremos em um só Deus, Pai todo-poderoso, criador do céu e da terra, de todas as coisas visíveis e invisíveis.", "versos": ["Deut.6.4", "Col.1.16"]},
+        {"texto": "E em um só Senhor, Jesus Cristo, Filho unigênito de Deus, gerado do Pai antes de todos os séculos:", "versos": ["John.1.18", "John.3.16"]},
+        {"texto": "Deus de Deus, Luz da Luz, Deus verdadeiro de Deus verdadeiro, gerado, não criado, da mesma substância do Pai; por ele todas as coisas foram feitas.", "versos": ["John.1.1", "John.1.3", "John.10.30"]},
+        {"texto": "Por nós e por nossa salvação desceu do céu, encarnou-se pelo Espírito Santo, da virgem Maria, e se fez homem.", "versos": ["John.1.14", "Luke.1.35"]},
+        {"texto": "Foi crucificado por nós sob Pôncio Pilatos, padeceu e foi sepultado; ressuscitou ao terceiro dia, segundo as Escrituras.", "versos": ["John.19.18", "1Cor.15.3"]},
+        {"texto": "Subiu ao céu, está sentado à direita do Pai, e virá novamente em glória para julgar os vivos e os mortos; e o seu reino não terá fim.", "versos": ["John.14.3", "Luke.1.33"]},
+        {"texto": "Cremos no Espírito Santo, Senhor que dá a vida, que procede do Pai; com o Pai e o Filho é adorado e glorificado; ele falou pelos profetas.", "versos": ["John.15.26", "2Pet.1.21"]},
+        {"texto": "Cremos na igreja una, santa, católica (universal) e apostólica. Confessamos um só batismo para remissão dos pecados. Esperamos a ressurreição dos mortos e a vida do mundo vindouro. Amém.", "versos": ["Eph.4.5", "John.5.28"]}
+      ]
+    }
+  ]
+}
