@@ -1,0 +1,22 @@
+{
+  "John": {
+    "autor": "Tradicionalmente o apóstolo João, filho de Zebedeu, \"o discípulo a quem Jesus amava\" (Jo 21:20-24).",
+    "data": "Por volta de 85–95 d.C., segundo a maioria dos estudiosos.",
+    "local": "A tradição antiga (Ireneu, séc. II) liga João a Éfeso, na Ásia Menor.",
+    "destinatarios": "Cristãos judeus e gregos espalhados pelo Império Romano.",
+    "proposito": "\"Para que creiais que Jesus é o Cristo, o Filho de Deus, e para que, crendo, tenhais vida em seu nome\" (Jo 20:31).",
+    "estrutura": [
+      "1:1-18 — Prólogo: a Palavra que se fez carne",
+      "1:19–12:50 — Livro dos sinais: sete milagres que revelam quem Jesus é",
+      "13:1–20:31 — Livro da glória: última ceia, cruz e ressurreição",
+      "21 — Epílogo: restauração de Pedro"
+    ],
+    "temas": ["Os sete \"Eu sou\"", "Sinais e fé", "Luz e trevas", "Vida eterna", "O Espírito Consolador"],
+    "capitulos": {
+      "1": "O prólogo une duas ideias: a palavra criadora de Deus no Antigo Testamento (Gn 1; Sl 33:6) e o logos dos filósofos gregos, a razão que ordena o mundo. João diz que essa Palavra é uma pessoa: Jesus.",
+      "2": "Caná e o templo: o primeiro sinal transforma a água das purificações judaicas em vinho, e Jesus se apresenta como o novo templo.",
+      "3": "Nicodemos era fariseu e membro do Sinédrio. A conversa à noite contrasta com a luz que vem ao mundo.",
+      "4": "Judeus e samaritanos não se davam desde a divisão do reino. Jesus atravessa a barreira étnica, religiosa e de gênero ao falar com a mulher no poço."
+    }
+  }
+}
