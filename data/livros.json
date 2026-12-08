@@ -5,7 +5,7 @@
   "abrev": "Gn",
   "t": "OT",
   "caps": 50,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Exod",
@@ -13,7 +13,7 @@
   "abrev": "Êx",
   "t": "OT",
   "caps": 40,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Lev",
@@ -21,7 +21,7 @@
   "abrev": "Lv",
   "t": "OT",
   "caps": 27,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Num",
@@ -29,7 +29,7 @@
   "abrev": "Nm",
   "t": "OT",
   "caps": 36,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Deut",
@@ -37,7 +37,7 @@
   "abrev": "Dt",
   "t": "OT",
   "caps": 34,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Josh",
@@ -45,7 +45,7 @@
   "abrev": "Js",
   "t": "OT",
   "caps": 24,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Judg",
@@ -53,7 +53,7 @@
   "abrev": "Jz",
   "t": "OT",
   "caps": 21,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Ruth",
@@ -61,7 +61,7 @@
   "abrev": "Rt",
   "t": "OT",
   "caps": 4,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "1Sam",
@@ -69,7 +69,7 @@
   "abrev": "1Sm",
   "t": "OT",
   "caps": 31,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "2Sam",
@@ -77,7 +77,7 @@
   "abrev": "2Sm",
   "t": "OT",
   "caps": 24,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "1Kgs",
@@ -85,7 +85,7 @@
   "abrev": "1Rs",
   "t": "OT",
   "caps": 22,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "2Kgs",
@@ -93,7 +93,7 @@
   "abrev": "2Rs",
   "t": "OT",
   "caps": 25,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "1Chr",
@@ -101,7 +101,7 @@
   "abrev": "1Cr",
   "t": "OT",
   "caps": 29,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "2Chr",
@@ -109,7 +109,7 @@
   "abrev": "2Cr",
   "t": "OT",
   "caps": 36,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Ezra",
@@ -117,7 +117,7 @@
   "abrev": "Ed",
   "t": "OT",
   "caps": 10,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Neh",
@@ -125,7 +125,7 @@
   "abrev": "Ne",
   "t": "OT",
   "caps": 13,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Esth",
@@ -133,7 +133,7 @@
   "abrev": "Et",
   "t": "OT",
   "caps": 10,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Job",
@@ -141,7 +141,7 @@
   "abrev": "Jó",
   "t": "OT",
   "caps": 42,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Ps",
@@ -149,7 +149,7 @@
   "abrev": "Sl",
   "t": "OT",
   "caps": 150,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Prov",
@@ -157,7 +157,7 @@
   "abrev": "Pv",
   "t": "OT",
   "caps": 31,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Eccl",
@@ -165,7 +165,7 @@
   "abrev": "Ec",
   "t": "OT",
   "caps": 12,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Song",
@@ -173,7 +173,7 @@
   "abrev": "Ct",
   "t": "OT",
   "caps": 8,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Isa",
@@ -181,7 +181,7 @@
   "abrev": "Is",
   "t": "OT",
   "caps": 66,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Jer",
@@ -189,7 +189,7 @@
   "abrev": "Jr",
   "t": "OT",
   "caps": 52,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Lam",
@@ -197,7 +197,7 @@
   "abrev": "Lm",
   "t": "OT",
   "caps": 5,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Ezek",
@@ -205,7 +205,7 @@
   "abrev": "Ez",
   "t": "OT",
   "caps": 48,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Dan",
@@ -213,7 +213,7 @@
   "abrev": "Dn",
   "t": "OT",
   "caps": 12,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Hos",
@@ -221,7 +221,7 @@
   "abrev": "Os",
   "t": "OT",
   "caps": 14,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Joel",
@@ -229,7 +229,7 @@
   "abrev": "Jl",
   "t": "OT",
   "caps": 3,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Amos",
@@ -237,7 +237,7 @@
   "abrev": "Am",
   "t": "OT",
   "caps": 9,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Obad",
@@ -245,7 +245,7 @@
   "abrev": "Ob",
   "t": "OT",
   "caps": 1,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Jonah",
@@ -253,7 +253,7 @@
   "abrev": "Jn",
   "t": "OT",
   "caps": 4,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Mic",
@@ -261,7 +261,7 @@
   "abrev": "Mq",
   "t": "OT",
   "caps": 7,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Nah",
@@ -269,7 +269,7 @@
   "abrev": "Na",
   "t": "OT",
   "caps": 3,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Hab",
@@ -277,7 +277,7 @@
   "abrev": "Hc",
   "t": "OT",
   "caps": 3,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Zeph",
@@ -285,7 +285,7 @@
   "abrev": "Sf",
   "t": "OT",
   "caps": 3,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Hag",
@@ -293,7 +293,7 @@
   "abrev": "Ag",
   "t": "OT",
   "caps": 2,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Zech",
@@ -301,7 +301,7 @@
   "abrev": "Zc",
   "t": "OT",
   "caps": 14,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Mal",
@@ -309,7 +309,7 @@
   "abrev": "Ml",
   "t": "OT",
   "caps": 4,
-  "grego": false
+  "lingua": "hebraico"
  },
  {
   "id": "Matt",
@@ -317,7 +317,7 @@
   "abrev": "Mt",
   "t": "NT",
   "caps": 28,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "Mark",
@@ -325,7 +325,7 @@
   "abrev": "Mc",
   "t": "NT",
   "caps": 16,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "Luke",
@@ -333,7 +333,7 @@
   "abrev": "Lc",
   "t": "NT",
   "caps": 24,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "John",
@@ -341,7 +341,7 @@
   "abrev": "Jo",
   "t": "NT",
   "caps": 21,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "Acts",
@@ -349,7 +349,7 @@
   "abrev": "At",
   "t": "NT",
   "caps": 28,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "Rom",
@@ -357,7 +357,7 @@
   "abrev": "Rm",
   "t": "NT",
   "caps": 16,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "1Cor",
@@ -365,7 +365,7 @@
   "abrev": "1Co",
   "t": "NT",
   "caps": 16,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "2Cor",
@@ -373,7 +373,7 @@
   "abrev": "2Co",
   "t": "NT",
   "caps": 13,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "Gal",
@@ -381,7 +381,7 @@
   "abrev": "Gl",
   "t": "NT",
   "caps": 6,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "Eph",
@@ -389,7 +389,7 @@
   "abrev": "Ef",
   "t": "NT",
   "caps": 6,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "Phil",
@@ -397,7 +397,7 @@
   "abrev": "Fp",
   "t": "NT",
   "caps": 4,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "Col",
@@ -405,7 +405,7 @@
   "abrev": "Cl",
   "t": "NT",
   "caps": 4,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "1Thess",
@@ -413,7 +413,7 @@
   "abrev": "1Ts",
   "t": "NT",
   "caps": 5,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "2Thess",
@@ -421,7 +421,7 @@
   "abrev": "2Ts",
   "t": "NT",
   "caps": 3,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "1Tim",
@@ -429,7 +429,7 @@
   "abrev": "1Tm",
   "t": "NT",
   "caps": 6,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "2Tim",
@@ -437,7 +437,7 @@
   "abrev": "2Tm",
   "t": "NT",
   "caps": 4,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "Titus",
@@ -445,7 +445,7 @@
   "abrev": "Tt",
   "t": "NT",
   "caps": 3,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "Phlm",
@@ -453,7 +453,7 @@
   "abrev": "Fm",
   "t": "NT",
   "caps": 1,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "Heb",
@@ -461,7 +461,7 @@
   "abrev": "Hb",
   "t": "NT",
   "caps": 13,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "Jas",
@@ -469,7 +469,7 @@
   "abrev": "Tg",
   "t": "NT",
   "caps": 5,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "1Pet",
@@ -477,7 +477,7 @@
   "abrev": "1Pe",
   "t": "NT",
   "caps": 5,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "2Pet",
@@ -485,7 +485,7 @@
   "abrev": "2Pe",
   "t": "NT",
   "caps": 3,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "1John",
@@ -493,7 +493,7 @@
   "abrev": "1Jo",
   "t": "NT",
   "caps": 5,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "2John",
@@ -501,7 +501,7 @@
   "abrev": "2Jo",
   "t": "NT",
   "caps": 1,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "3John",
@@ -509,7 +509,7 @@
   "abrev": "3Jo",
   "t": "NT",
   "caps": 1,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "Jude",
@@ -517,7 +517,7 @@
   "abrev": "Jd",
   "t": "NT",
   "caps": 1,
-  "grego": true
+  "lingua": "grego"
  },
  {
   "id": "Rev",
@@ -525,6 +525,6 @@
   "abrev": "Ap",
   "t": "NT",
   "caps": 22,
-  "grego": true
+  "lingua": "grego"
  }
 ]

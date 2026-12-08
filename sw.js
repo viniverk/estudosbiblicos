@@ -1,5 +1,5 @@
 /* Service worker: guarda o app e os dados já abertos para funcionar sem internet. */
-const VERSAO = 'eb-v1';
+const VERSAO = 'eb-v2';
 const BASE = ['./', 'index.html', 'css/estilo.css', 'js/app.js', 'manifest.webmanifest', 'icons/icon.svg',
   'data/livros.json', 'data/conteudo/devocionais.json', 'data/conteudo/doutrinas.json', 'data/conteudo/contexto.json'];
 
