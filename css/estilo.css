@@ -160,3 +160,19 @@ textarea:focus { border-color: var(--ciano); outline: none; }
 .leaflet-tooltip.marcador-rotulo::before { display: none; }
 
 @media (min-width: 561px) { .app { box-shadow: 0 0 60px rgba(0,0,0,.6); } }
+
+/* Hebraico (direita para a esquerda) */
+.heb .gr, .lema-circulo.heb, .etim-lema[lang="he"] { font-family: 'Noto Serif Hebrew', 'Noto Serif', serif; }
+.interlinear.heb .gr { font-size: 20px; }
+.palavras.heb .gr { font-size: 21px; }
+.lema-circulo.heb { font-size: 28px; }
+.palavra .gl i, .palavra-int .gl i { color: var(--mudo); }
+
+/* Árvore de etimologia */
+.etim, .etim-raizes { list-style: none; margin: 0; padding: 0; }
+.etim-raizes { margin-left: 14px; padding-left: 14px; border-left: 1px dashed #5C4520; }
+.etim li { position: relative; padding: 6px 0; }
+.etim-raizes > li::before { content: ""; position: absolute; left: -14px; top: 22px; width: 10px; border-top: 1px dashed #5C4520; }
+.etim-item { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.etim-lema { font-family: 'Noto Serif', serif; font-size: 20px; color: var(--ambar); }
+.etim-tipo { font-family: var(--mono); font-size: 11px; color: var(--ambar); letter-spacing: .5px; }

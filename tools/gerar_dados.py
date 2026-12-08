@@ -6,13 +6,17 @@ Uso:
 A pasta das fontes deve conter:
     blivre/<OSIS>.json                     (midvash/bible-data, versions/pt/almeida-livre/books)
     TAGNT Mat-Jhn ... .txt, TAGNT Act-Rev ... .txt   (STEPBible-Data)
-    TBESG ... .txt                          (STEPBible-Data/Lexicons)
+    TAHOT ... .txt (4 arquivos)             (STEPBible-Data)
+    TBESG ... .txt, TBESH ... .txt          (STEPBible-Data/Lexicons)
+    strongs-greek.js, strongs-hebrew.js     (openscriptures/strongs)
     ancient.jsonl                           (openbibleinfo/Bible-Geocoding-Data/data)
 
 Fontes e licenças:
     Bíblia Livre (BLIVRE) — CC BY 4.0 BR — Diego Santos, Mario Sérgio e Marco Teles
     STEPBible Data — CC BY 4.0 — STEPBible.org / Tyndale House, Cambridge
     Bible Geocoding Data — CC BY 4.0 — OpenBible.info
+    Strong's (etimologia) — domínio público — via OpenScriptures
+    Glosas em português (tools/glosas_*.json) — escritas para este projeto
 """
 import glob
 import html
@@ -86,15 +90,67 @@ def limpar_def(texto, limite=420):
     return texto
 
 
-def strong_num(s):
-    m = re.match(r"G0*(\d+)", s)
+def strong_num(s, letra="G"):
+    m = re.match(letra + r"0*(\d+)", s)
     return int(m.group(1)) if m else None
+
+
+# Prefixos e sufixos hebraicos (números H9001+ do STEPBible) em português
+PARTICULAS_HEB = {
+    9001: "e", 9002: "e", 9003: "em", 9004: "como", 9005: "para", 9006: "de", 9007: "que", 9008: "?",
+    9009: "o", 9010: "o", 9011: "para", 9012: "o", 9013: "o",
+    9020: "meu", 9021: "teu", 9022: "teu", 9023: "dele", 9024: "dela", 9025: "nosso", 9026: "vosso",
+    9027: "vosso", 9028: "deles", 9029: "delas", 9030: "me", 9031: "te", 9032: "te", 9033: "o", 9034: "a",
+    9035: "nos", 9036: "vos", 9037: "vos", 9038: "os", 9039: "as",
+}
+
+
+def traduzir_derivacao(txt):
+    """Resume em português a etimologia do Strong (campo 'derivation')."""
+    t = (txt or "").lower()
+    refs = re.findall(r"\b([GH])(\d+)\b", txt or "")
+    raiz = [f"{l}{int(n)}" for l, n in refs]
+    if "primitive root" in t:
+        tipo = "raiz primitiva: não deriva de outra palavra hebraica"
+    elif re.search(r"primary (word|verb|preposition|particle)|a primary", t):
+        tipo = "palavra primária: uma das raízes do grego"
+    elif "of hebrew origin" in t:
+        tipo = "de origem hebraica"
+    elif "chaldee" in t and not raiz:
+        tipo = "de origem aramaica"
+    elif "corresponding to" in t:
+        tipo = "correspondente aramaico de"
+    elif "foreign origin" in t or "egyptian" in t or "latin" in t or "persian" in t:
+        tipo = "de origem estrangeira"
+    elif "uncertain" in t and not raiz:
+        tipo = "origem incerta"
+    elif len(raiz) > 1 and " and " in t:
+        tipo = "palavra composta de"
+    elif raiz:
+        tipo = "deriva de"
+    else:
+        tipo = ""
+    return tipo, raiz
+
+
+def carregar_strongs(caminho):
+    with open(caminho, encoding="utf-8") as f:
+        txt = f.read()
+    return json.loads(txt[txt.index("{"):txt.rindex("}") + 1])
 
 
 def main(fontes):
     saida = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
-    for sub in ("biblia", "grego", "lexico", "lugares"):
+    for sub in ("biblia", "original", "lexico", "lugares"):
         os.makedirs(os.path.join(saida, sub), exist_ok=True)
+    pasta_tools = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(pasta_tools, "glosas_grego.json"), encoding="utf-8") as f:
+        glosa_g = {int(k): v for k, v in json.load(f).items()}
+    with open(os.path.join(pasta_tools, "glosas_hebraico.json"), encoding="utf-8") as f:
+        glosa_h = {int(k): v for k, v in json.load(f).items()}
+    with open(os.path.join(pasta_tools, "glosas_extra.json"), encoding="utf-8") as f:
+        for k, v in json.load(f).items():
+            (glosa_g if k[0] == "G" else glosa_h)[int(k[1:])] = v
 
     # 1. Texto bíblico (BLIVRE)
     livros_info = []
@@ -107,15 +163,17 @@ def main(fontes):
             json.dump(texto, f, ensure_ascii=False, separators=(",", ":"))
         livros_info.append({"id": osis, "nome": nome, "abrev": abrev,
                             "t": livro["testament"], "caps": len(texto),
-                            "grego": livro["testament"] == "NT"})
+                            "lingua": "grego" if livro["testament"] == "NT" else "hebraico"})
     with open(os.path.join(saida, "livros.json"), "w", encoding="utf-8") as f:
         json.dump(livros_info, f, ensure_ascii=False, indent=1)
 
-    # 2. Grego palavra por palavra (TAGNT), só palavras presentes no Textus Receptus
-    tag2osis = {t: o for o, _, _, t in LIVROS if t}
+    # Cada palavra: [original, transliteração, strong, morfologia, inglês no contexto, português]
     por_livro = defaultdict(lambda: defaultdict(list))
     contagem = defaultdict(int)
     usados = set()
+
+    # 2a. Grego (TAGNT), só palavras presentes no Textus Receptus (base da BLIVRE)
+    tag2osis = {t: o for o, _, _, t in LIVROS if t}
     for arq in sorted(glob.glob(os.path.join(fontes, "TAGNT*.txt"))):
         with open(arq, encoding="utf-8") as f:
             for linha in f:
@@ -131,34 +189,113 @@ def main(fontes):
                 gm = re.match(r"(.+?)\s*\((.+)\)\s*$", cols[1].strip())
                 grego, translit = (gm.group(1), gm.group(2)) if gm else (cols[1].strip(), "")
                 strong_morf = cols[3].split("=")
-                strong = strong_morf[0].strip()
                 morf = strong_morf[1].strip() if len(strong_morf) > 1 else ""
-                n = strong_num(strong)
-                es = cols[8].strip()
+                n = strong_num(strong_morf[0].strip())
                 chave = f"{int(m.group(2))}:{int(m.group(3))}"
-                por_livro[osis][chave].append([grego, translit, f"G{n}" if n else strong, morf, cols[2].strip(), es])
+                por_livro[osis][chave].append([grego, translit, f"G{n}" if n else "", morf, cols[2].strip(),
+                                               glosa_g.get(n, "")])
                 if n:
-                    contagem[n] += 1
-                    usados.add(n)
+                    contagem[f"G{n}"] += 1
+                    usados.add(f"G{n}")
+
+    # 2b. Hebraico (TAHOT)
+    heb2osis = {"Gen": "Gen", "Exo": "Exod", "Lev": "Lev", "Num": "Num", "Deu": "Deut", "Jos": "Josh",
+                "Jdg": "Judg", "Rut": "Ruth", "1Sa": "1Sam", "2Sa": "2Sam", "1Ki": "1Kgs", "2Ki": "2Kgs",
+                "1Ch": "1Chr", "2Ch": "2Chr", "Ezr": "Ezra", "Neh": "Neh", "Est": "Esth", "Job": "Job",
+                "Psa": "Ps", "Pro": "Prov", "Ecc": "Eccl", "Sng": "Song", "Isa": "Isa", "Jer": "Jer",
+                "Lam": "Lam", "Ezk": "Ezek", "Dan": "Dan", "Hos": "Hos", "Jol": "Joel", "Amo": "Amos",
+                "Oba": "Obad", "Jon": "Jonah", "Mic": "Mic", "Nam": "Nah", "Hab": "Hab", "Zep": "Zeph",
+                "Hag": "Hag", "Zec": "Zech", "Mal": "Mal"}
+    for arq in sorted(glob.glob(os.path.join(fontes, "TAHOT*.txt"))):
+        with open(arq, encoding="utf-8") as f:
+            for linha in f:
+                m = re.match(r"^([1-3]?[A-Za-z]{2,3})\.(\d+)\.(\d+)[^#\t]*#\d+=", linha)
+                if not m:
+                    continue
+                cols = linha.rstrip("\n").split("\t")
+                if len(cols) < 6:
+                    continue
+                osis = heb2osis.get(m.group(1))
+                if not osis or int(m.group(3)) == 0:
+                    continue
+                hebraico = re.sub(r"[/\\]", "", cols[1]).strip()
+                translit = re.sub(r"[./\\]", "", cols[2]).strip().lower()
+                partes = re.split(r"[/\\]", cols[4])
+                principal, antes, depois, visto = None, [], [], False
+                for parte in partes:
+                    num = strong_num(parte.strip("{} "), "H")
+                    if num is None:
+                        continue
+                    if parte.strip().startswith("{"):
+                        principal, visto = num, True
+                    elif num in PARTICULAS_HEB:
+                        (depois if visto else antes).append(PARTICULAS_HEB[num])
+                if principal is None:
+                    continue
+                pt = glosa_h.get(principal, "")
+                glosa = " ".join(antes + [pt] + depois).strip() if pt else ""
+                chave = f"{int(m.group(2))}:{int(m.group(3))}"
+                por_livro[osis][chave].append([hebraico, translit, f"H{principal}", cols[5].strip(),
+                                               cols[3].strip(), glosa])
+                contagem[f"H{principal}"] += 1
+                usados.add(f"H{principal}")
+
     for osis, versos in por_livro.items():
-        with open(os.path.join(saida, "grego", osis + ".json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(saida, "original", osis + ".json"), "w", encoding="utf-8") as f:
             json.dump(versos, f, ensure_ascii=False, separators=(",", ":"))
 
-    # 3. Léxico grego (TBESG), em blocos de 500 números Strong
+    # 3. Léxicos (TBESG e TBESH) + etimologia (Strong, via OpenScriptures)
+    strongs = {}
+    for nome_arq in ("strongs-greek.js", "strongs-hebrew.js"):
+        strongs.update({re.sub(r"^([GH])0*", r"\1", k): v
+                        for k, v in carregar_strongs(os.path.join(fontes, nome_arq)).items()})
+    # inclui as raízes (e as raízes das raízes) mesmo que não apareçam no texto
+    pendentes = list(usados)
+    todos = set(usados)
+    while pendentes:
+        k = pendentes.pop()
+        _, raizes = traduzir_derivacao(strongs.get(k, {}).get("derivation", ""))
+        for r in raizes:
+            if r not in todos:
+                todos.add(r)
+                pendentes.append(r)
+
+    verbetes = {}
+    for padrao, letra in (("TBESG*.txt", "G"), ("TBESH*.txt", "H")):
+        with open(glob.glob(os.path.join(fontes, padrao))[0], encoding="utf-8") as f:
+            for linha in f:
+                cols = linha.rstrip("\n").split("\t")
+                if len(cols) < 8 or not re.match(rf"^{letra}\d+[A-Za-z]?$", cols[0]):
+                    continue
+                k = f"{letra}{strong_num(cols[0], letra)}"
+                if k not in todos or k in verbetes:
+                    continue
+                verbetes[k] = {"l": cols[3], "t": cols[4].replace(".", ""), "g": re.sub(r"^[:\s]+", "", cols[6]),
+                               "d": limpar_def(cols[7])}
+    for k in todos:
+        s_ = strongs.get(k, {})
+        v = verbetes.setdefault(k, {"l": s_.get("lemma", ""), "t": s_.get("translit") or s_.get("xlit", ""),
+                                    "g": (s_.get("kjv_def") or "").split(",")[0].strip(),
+                                    "d": limpar_def(s_.get("strongs_def", ""))})
+        num = int(k[1:])
+        pt = (glosa_g if k[0] == "G" else glosa_h).get(num)
+        if pt:
+            v["p"] = pt
+        v["n"] = contagem.get(k, 0)
+        tipo, raizes = traduzir_derivacao(s_.get("derivation", ""))
+        if tipo:
+            v["e"] = tipo
+        if raizes:
+            v["r"] = raizes
+        orig = (s_.get("derivation") or "").strip(" ;")
+        if orig:
+            v["o"] = limpar_def(orig, 240)
+
     blocos = defaultdict(dict)
-    arq_lex = glob.glob(os.path.join(fontes, "TBESG*.txt"))[0]
-    with open(arq_lex, encoding="utf-8") as f:
-        for linha in f:
-            cols = linha.rstrip("\n").split("\t")
-            if len(cols) < 8 or not re.match(r"^G\d+[A-Z]?$", cols[0]):
-                continue
-            n = strong_num(cols[0])
-            if n not in usados or f"G{n}" in blocos[n // 500]:
-                continue
-            blocos[n // 500][f"G{n}"] = {"l": cols[3], "t": cols[4], "g": cols[6],
-                                        "d": limpar_def(cols[7]), "n": contagem[n]}
+    for k, v in verbetes.items():
+        blocos[f"{k[0].lower()}{int(k[1:]) // 500}"][k] = v
     for b, itens in blocos.items():
-        with open(os.path.join(saida, "lexico", f"g{b}.json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(saida, "lexico", f"{b}.json"), "w", encoding="utf-8") as f:
             json.dump(itens, f, ensure_ascii=False, separators=(",", ":"))
 
     # 4. Lugares (OpenBible geocoding)
@@ -190,8 +327,8 @@ def main(fontes):
         with open(os.path.join(saida, "lugares", osis + ".json"), "w", encoding="utf-8") as f:
             json.dump(itens, f, ensure_ascii=False, separators=(",", ":"))
 
-    print(f"{len(livros_info)} livros, {len(por_livro)} livros com grego, "
-          f"{sum(len(b) for b in blocos.values())} verbetes, {len(lugares)} livros com lugares")
+    print(f"{len(livros_info)} livros, {len(por_livro)} livros com texto original, "
+          f"{len(verbetes)} verbetes, {len(lugares)} livros com lugares")
 
 
 if __name__ == "__main__":

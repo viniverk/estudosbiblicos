@@ -89,6 +89,21 @@ function descreverMorf(m) {
   return txt;
 }
 
+const HEB_CLASSE = { N: 'substantivo', V: 'verbo', A: 'adjetivo', R: 'preposição', C: 'conjunção', D: 'advérbio', P: 'pronome', S: 'sufixo', T: 'partícula' };
+const HEB_SUB = { Nc: 'substantivo', Np: 'nome próprio', Ng: 'gentílico', Td: 'artigo', To: 'marca de objeto direto', Ti: 'partícula interrogativa', Tn: 'negação', Ta: 'advérbio', Tj: 'interjeição', Pp: 'pronome pessoal', Pd: 'pronome demonstrativo', Pi: 'pronome interrogativo', Pr: 'pronome relativo', Ac: 'numeral', Ao: 'ordinal' };
+const HEB_TRONCO = { q: 'Qal', N: 'Nifal', p: 'Piel', P: 'Pual', h: 'Hifil', H: 'Hofal', t: 'Hitpael', o: 'Polel', O: 'Polal', r: 'Hitpolel', Q: 'Qal passivo', l: 'Pilpel', v: 'Hishtafel' };
+const HEB_CONJ = { p: 'perfeito', q: 'perfeito consecutivo', i: 'imperfeito', w: 'imperfeito consecutivo (wayyiqtol)', h: 'coortativo', j: 'jussivo', v: 'imperativo', r: 'particípio ativo', s: 'particípio passivo', a: 'infinitivo absoluto', c: 'infinitivo construto' };
+function descreverMorfHeb(m) {
+  if (!m) return '';
+  const lingua = m[0] === 'A' ? 'aramaico · ' : '';
+  const segs = m.slice(1).split('/');
+  const principal = segs.find((x) => /^[VNA]/.test(x)) || segs[segs.length - 1];
+  if (principal[0] === 'V') {
+    return `${lingua}verbo · ${HEB_TRONCO[principal[1]] || principal[1]} · ${HEB_CONJ[principal[2]] || ''}`.trim();
+  }
+  return lingua + (HEB_SUB[principal.slice(0, 2)] || HEB_CLASSE[principal[0]] || principal);
+}
+
 // ---------- roteador ----------
 let mapaLeaflet = null;
 const rotas = {
@@ -206,8 +221,9 @@ async function telaBiblia(livroId, capS, vS) {
 
   const biblia = await carregar(`data/biblia/${livroId}.json`);
   const versos = biblia[cap - 1] || [];
-  const interlinear = estado.modo === 'interlinear' && l.grego;
-  const grego = interlinear || l.grego ? await carregarOuNulo(`data/grego/${livroId}.json`) : null;
+  const interlinear = estado.modo === 'interlinear';
+  const heb = l.lingua === 'hebraico';
+  const original = interlinear ? await carregarOuNulo(`data/original/${livroId}.json`) : null;
   const lido = (estado.lidos[livroId] || []).includes(cap);
   const prev = cap > 1 ? `#/biblia/${livroId}/${cap - 1}` : null;
   const prox = cap < l.caps ? `#/biblia/${livroId}/${cap + 1}` : null;
@@ -217,11 +233,11 @@ async function telaBiblia(livroId, capS, vS) {
     const ref = `${livroId}.${cap}.${n}`;
     const marca = estado.marcas[ref];
     const sel = n === versoSelecionado;
-    const palavras = interlinear && grego?.[`${cap}:${n}`];
+    const palavras = interlinear && original?.[`${cap}:${n}`];
     return `<div class="verso${sel ? ' selecionado' : ''}${marca ? ' marca-' + marca : ''}" data-v="${n}" id="v${n}" tabindex="0" role="button" aria-pressed="${sel}">
       <span class="num">${n}</span>${esc(txt)}${estado.notas[ref] ? '<span class="tem-nota" title="Tem anotação"></span>' : ''}
-      ${palavras ? `<div class="interlinear">${palavras.map((p) => `<span class="palavra-int"><span class="gr" lang="grc">${esc(p[0])}</span><span class="tr">${esc(p[1])}</span><span class="gl">${esc(p[5] || p[4])}</span></span>`).join('')}</div>` : ''}
-      ${sel ? acoesVerso(livroId, cap, n, l.grego) : ''}
+      ${palavras ? `<div class="interlinear${heb ? ' heb' : ''}" ${heb ? 'dir="rtl"' : ''}>${palavras.map((p) => `<span class="palavra-int"><span class="gr" lang="${heb ? 'he' : 'grc'}">${esc(p[0])}</span><span class="tr" dir="ltr">${esc(p[1])}</span><span class="gl" dir="ltr">${glosa(p)}</span></span>`).join('')}</div>` : ''}
+      ${sel ? acoesVerso(livroId, cap, n) : ''}
     </div>`;
   }).join('');
 
@@ -238,7 +254,7 @@ async function telaBiblia(livroId, capS, vS) {
     <div class="linha">
       <div class="alternador" role="group" aria-label="Modo de leitura">
         <button data-modo="texto" aria-pressed="${!interlinear}">TEXTO</button>
-        <button data-modo="interlinear" aria-pressed="${interlinear}" ${l.grego ? '' : 'disabled title="Hebraico chega numa próxima versão"'}>INTERLINEAR</button>
+        <button data-modo="interlinear" aria-pressed="${interlinear}">INTERLINEAR ${heb ? 'HEBRAICO' : 'GREGO'}</button>
       </div>
       <span class="chip" style="cursor:default">BLIVRE</span>
     </div>
@@ -248,7 +264,7 @@ async function telaBiblia(livroId, capS, vS) {
     <button class="btn${lido ? '' : ' forte'}" id="marcar-lido">${lido ? '✓ Capítulo lido' : 'Marcar capítulo como lido'}</button>
     ${prox ? `<a class="btn" href="${prox}">Próximo →</a>` : ''}
   </div>
-  <p class="credito">Bíblia Livre (BLIVRE) © 2018 Diego Santos, Mario Sérgio e Marco Teles — CC BY 4.0 BR.${l.grego ? ' Grego: STEPBible.org (Tyndale House), CC BY 4.0.' : ''}</p>`;
+  <p class="credito">Bíblia Livre (BLIVRE) © 2018 Diego Santos, Mario Sérgio e Marco Teles — CC BY 4.0 BR.${interlinear ? ` ${heb ? 'Hebraico' : 'Grego'}: STEPBible.org (Tyndale House), CC BY 4.0.` : ''}</p>`;
 
   tela.querySelectorAll('[data-modo]').forEach((b) => b.onclick = () => { estado.modo = b.dataset.modo; salvar(); render(); });
   tela.querySelectorAll('.verso').forEach((el) => {
@@ -275,11 +291,11 @@ async function telaBiblia(livroId, capS, vS) {
   if (versoSelecionado && vS) document.getElementById('v' + versoSelecionado)?.scrollIntoView({ block: 'center' });
 }
 
-function acoesVerso(livroId, cap, n, temGrego) {
+function acoesVerso(livroId, cap, n) {
   const base = `#/v/${livroId}/${cap}/${n}`;
   const ref = `${livroId}.${cap}.${n}`;
   return `<div class="acoes chips">
-    ${temGrego ? `<a class="chip ativo" href="${base}/original">Original</a>` : ''}
+    <a class="chip ativo" href="${base}/original">Original</a>
     <a class="chip" href="${base}/contexto">Contexto</a>
     <a class="chip" href="${base}/lugares">Lugar</a>
     <a class="chip ambar" href="${base}/doutrina">Doutrina</a>
@@ -339,54 +355,87 @@ async function telaCamadas(livroId, capS, vS, aba = 'original') {
   await conteudo(document.getElementById('camada'), { l, livroId, cap, v, ref });
 }
 
+const glosa = (p) => p[5] ? esc(p[5]) : `<i title="sem tradução em português ainda">${esc(p[4])}</i>`;
+const chaveLexico = (s) => `data/lexico/${s[0].toLowerCase()}${Math.floor(Number(s.slice(1)) / 500)}.json`;
+async function verbete(s) {
+  if (!s) return null;
+  return (await carregarOuNulo(chaveLexico(s)))?.[s] || null;
+}
+
 async function camadaOriginal(alvo, { l, livroId, cap, v, ref }) {
-  if (!l.grego) {
-    alvo.innerHTML = `<div class="vazio">O hebraico do Antigo Testamento chega numa próxima versão. Por enquanto, a camada Original funciona no Novo Testamento.</div>`;
-    return;
-  }
-  const grego = await carregar(`data/grego/${livroId}.json`);
-  const palavras = grego[`${cap}:${v}`] || [];
-  if (!palavras.length) { alvo.innerHTML = '<div class="vazio">Sem dados do grego para este versículo.</div>'; return; }
+  const heb = l.lingua === 'hebraico';
+  const original = await carregar(`data/original/${livroId}.json`);
+  const palavras = original[`${cap}:${v}`] || [];
+  if (!palavras.length) { alvo.innerHTML = '<div class="vazio">Sem dados do texto original para este versículo.</div>'; return; }
   let idx = palavraSelecionada[ref];
   if (idx == null) {
-    idx = palavras.findIndex((p) => /^(N|V|A)-/.test(p[3]));
+    idx = palavras.findIndex((p) => (heb ? /\b(V|Nc|A)/.test(p[3]) : /^(N|V|A)-/.test(p[3])));
     if (idx < 0) idx = 0;
   }
   const p = palavras[idx];
-  const num = Number(p[2].replace(/\D/g, ''));
-  const lex = num ? (await carregarOuNulo(`data/lexico/g${Math.floor(num / 500)}.json`))?.[`G${num}`] : null;
-  const ocorrencias = [];
-  for (const [chave, ps] of Object.entries(grego)) {
-    if (ps.some((x) => x[2] === p[2])) ocorrencias.push(chave);
-  }
+  const lex = await verbete(p[2]);
+  const ocorrencias = Object.entries(original).filter(([, ps]) => ps.some((x) => x[2] === p[2])).map(([c]) => c);
+  const lang = heb ? 'he' : 'grc';
 
   alvo.innerHTML = `
     <section>
-      <span class="rotulo mudo">Toque numa palavra</span>
-      <div class="palavras" style="margin-top:10px">${palavras.map((w, i) => `<button class="palavra${i === idx ? ' ativo' : ''}" data-i="${i}" aria-pressed="${i === idx}"><span class="gr" lang="grc">${esc(w[0])}</span><span class="tr">${esc(w[1])}</span><span class="gl">${esc(w[5] || w[4])}</span></button>`).join('')}</div>
+      <span class="rotulo mudo">Toque numa palavra · ${heb ? 'hebraico, lê-se da direita para a esquerda' : 'grego'}</span>
+      <div class="palavras${heb ? ' heb' : ''}" ${heb ? 'dir="rtl"' : ''} style="margin-top:10px">${palavras.map((w, i) => `<button class="palavra${i === idx ? ' ativo' : ''}" data-i="${i}" aria-pressed="${i === idx}"><span class="gr" lang="${lang}">${esc(w[0])}</span><span class="tr" dir="ltr">${esc(w[1])}</span><span class="gl" dir="ltr">${glosa(w)}</span></button>`).join('')}</div>
     </section>
     <section class="card hud">
       <div class="lema">
-        <div class="lema-circulo" lang="grc">${esc(lex?.l || p[0])}</div>
+        <div class="lema-circulo${heb ? ' heb' : ''}" lang="${lang}" style="${(lex?.l || p[0]).length > 6 ? 'font-size:18px' : ''}">${esc(lex?.l || p[0])}</div>
         <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
           <span class="titulo" style="font-size:24px">${esc(lex?.t || p[1])}</span>
           <span class="rotulo ambar">Strong ${esc(p[2])}</span>
-          <span class="mudo" style="font-size:13px">${esc(descreverMorf(p[3]))}</span>
+          <span class="mudo" style="font-size:13px">${esc(heb ? descreverMorfHeb(p[3]) : descreverMorf(p[3]))}</span>
         </div>
       </div>
+      <div>
+        <span class="rotulo mudo">Significado</span>
+        <p class="titulo" style="font-size:20px;margin-top:4px;color:var(--ciano)">${esc(lex?.p || p[5] || lex?.g || p[4])}</p>
+        <p class="mudo" style="font-size:12px;margin:4px 0 0">Neste versículo (tradução em inglês do STEPBible): ${esc(p[4])}</p>
+      </div>
       <div class="grade-2">
-        <div class="dado"><b>${lex?.n ?? '—'}×</b><span>no Novo Testamento</span></div>
+        <div class="dado"><b>${lex?.n ?? '—'}×</b><span>no ${heb ? 'Antigo' : 'Novo'} Testamento</span></div>
         <div class="dado"><b>${ocorrencias.length}</b><span>versículos em ${esc(l.nome)}</span></div>
       </div>
-      <div><span class="rotulo mudo">Neste versículo</span><p class="texto" style="margin-top:4px">${esc(p[5] || '')}${p[5] && p[4] ? ' · ' : ''}<span class="suave">${esc(p[4])}</span> <span class="mudo">(es · en)</span></p></div>
-      ${lex ? `<div><span class="rotulo mudo">Léxico (Abbott-Smith, em inglês)</span><p class="definicao" style="margin-top:4px">${esc(lex.d)}</p></div>` : ''}
     </section>
+    <section class="card ambar" id="etimologia"><span class="rotulo ambar">Etimologia</span><div class="carregando" style="padding:12px">CARREGANDO…</div></section>
+    ${lex?.d ? `<section class="card"><span class="rotulo mudo">Léxico (${heb ? 'BDB resumido' : 'Abbott-Smith'}, em inglês)</span><p class="definicao">${esc(lex.d)}</p></section>` : ''}
     <section class="card">
       <span class="rotulo">Onde mais aparece em ${esc(l.nome)}</span>
       <div class="chips">${ocorrencias.slice(0, 40).map((c) => { const [cc, vv] = c.split(':'); return `<a class="chip" href="#/v/${livroId}/${cc}/${vv}/original">${cc}:${vv}</a>`; }).join('')}${ocorrencias.length > 40 ? `<span class="mudo" style="font-size:12px;align-self:center">+${ocorrencias.length - 40}</span>` : ''}</div>
     </section>
-    <p class="credito" style="padding:0">Grego (Textus Receptus), morfologia e léxico: STEPBible.org / Tyndale House, CC BY 4.0.</p>`;
+    <p class="credito" style="padding:0">${heb ? 'Hebraico (Texto Massorético de Leningrado)' : 'Grego (Textus Receptus)'}, morfologia e léxico: STEPBible.org / Tyndale House, CC BY 4.0. Etimologia: Strong's, via OpenScriptures. Glosas em português: este projeto.</p>`;
   alvo.querySelectorAll('.palavra').forEach((b) => b.onclick = () => { palavraSelecionada[ref] = Number(b.dataset.i); camadaOriginal(alvo, { l, livroId, cap, v, ref }); });
+  document.getElementById('etimologia').innerHTML = `<span class="rotulo ambar">Etimologia</span>${await htmlEtimologia(p[2], lex)}`;
+}
+
+// Segue a cadeia de raízes (até 4 níveis) e mostra de onde a palavra vem.
+async function htmlEtimologia(strong, lex) {
+  if (!lex) return '<p class="texto mudo">Sem dados de etimologia para esta palavra.</p>';
+  const nivel = async (s, v, prof, visitados) => {
+    visitados.add(s);
+    const raizes = (v.r || []).filter((r) => !visitados.has(r));
+    const filhos = prof < 4 ? await Promise.all(raizes.map(async (r) => [r, await verbete(r)])) : [];
+    const heb = s[0] === 'H';
+    let html = `<li><div class="etim-item">
+      <span class="etim-lema" lang="${heb ? 'he' : 'grc'}">${esc(v.l)}</span>
+      <span><b>${esc(v.t)}</b> · <span class="suave">${esc(v.p || v.g || '')}</span> <span class="ref-link mudo">${s}</span></span>
+      ${v.e ? `<small class="etim-tipo">${esc(v.e)}</small>` : ''}
+    </div>`;
+    const validos = filhos.filter(([, fv]) => fv);
+    if (validos.length) {
+      const partes = [];
+      for (const [r, fv] of validos) partes.push(await nivel(r, fv, prof + 1, visitados));
+      html += `<ul class="etim-raizes">${partes.join('')}</ul>`;
+    }
+    return html + '</li>';
+  };
+  const arvore = await nivel(strong, lex, 0, new Set());
+  return `<ul class="etim">${arvore}</ul>
+    ${lex.o ? `<p class="mudo" style="font-size:12px;margin:0">Strong (inglês): ${esc(lex.o)}</p>` : ''}`;
 }
 
 async function camadaContexto(alvo, { l, livroId, cap }) {
@@ -610,7 +659,7 @@ async function telaEu() {
     </section>
     <section class="card">
       <span class="rotulo mudo">Fontes e créditos</span>
-      <p class="definicao">Texto bíblico: Bíblia Livre (BLIVRE) © 2018 Diego Santos, Mario Sérgio e Marco Teles, CC BY 4.0 BR. Grego, morfologia e léxico: STEPBible.org / Tyndale House, Cambridge, CC BY 4.0. Lugares: OpenBible.info, CC BY 4.0. Mapa: OpenStreetMap e CARTO.</p>
+      <p class="definicao">Texto bíblico: Bíblia Livre (BLIVRE) © 2018 Diego Santos, Mario Sérgio e Marco Teles, CC BY 4.0 BR. Hebraico, grego, morfologia e léxicos: STEPBible.org / Tyndale House, Cambridge, CC BY 4.0. Etimologia: Strong's (domínio público), via OpenScriptures. Lugares: OpenBible.info, CC BY 4.0. Mapa: OpenStreetMap e CARTO.</p>
     </section>
   </div>`;
   document.getElementById('exportar').onclick = () => {
