@@ -144,68 +144,76 @@ async function telaHoje() {
   const texto = await textoVerso(r.livro, r.cap, r.v);
   const hora = new Date().getHours();
   const saudacao = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
-  const data = new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' }).replace(/\./g, '').toUpperCase();
-  const lidos = (estado.lidos.John || []).length;
-  const pct = Math.round((lidos / 21) * 100);
-  const circ = 2 * Math.PI * 48;
+  const data = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const feitoHoje = estado.dias.includes(hojeISO());
   const seq = sequencia();
+
+  // O plano é o livro que a pessoa está lendo agora.
   const u = estado.ultimo;
+  const l = livro(u.livro) || livro('John');
+  const lidos = (estado.lidos[l.id] || []).length;
+  const pct = Math.round((lidos / l.caps) * 100);
+  const proxCap = Math.min(((estado.lidos[l.id] || []).includes(u.cap) ? u.cap + 1 : u.cap), l.caps);
+  const primeiraVez = !estado.dias.length && !Object.values(estado.lidos).some((a) => a.length);
+  const circ = 2 * Math.PI * 48;
+  const arco = lidos > 0
+    ? `<circle cx="60" cy="60" r="48" fill="none" stroke="#4FE3FF" stroke-width="6" stroke-linecap="round" stroke-dasharray="${Math.max((circ * lidos) / l.caps, 6)} ${circ}" transform="rotate(-90 60 60)"/>`
+    : '';
 
-  tela.innerHTML = `
-  <div class="corpo">
-    <div class="linha">
-      <div>
-        <div class="rotulo mudo">${esc(data)}</div>
-        <h1 class="titulo">${saudacao}</h1>
-      </div>
-      <a class="btn-icone" href="#/eu" aria-label="Meu progresso">${icone('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')}</a>
-    </div>
-
-    <section class="card hud" style="flex-direction:row;align-items:center;gap:18px">
-      <div class="anel">
+  const plano = primeiraVez ? `
+    <section class="card plano">
+      <span class="rotulo">Comece por aqui</span>
+      <h2 class="titulo">Evangelho de João</h2>
+      <p class="texto suave">21 capítulos, um por dia. Em três semanas você conhece Jesus pelos olhos do discípulo amado.</p>
+      <a class="btn forte" href="#/biblia/John/1">Começar a leitura</a>
+    </section>` : `
+    <section class="card plano" style="flex-direction:row;align-items:center;gap:18px">
+      <div class="anel" role="img" aria-label="${lidos} de ${l.caps} capítulos lidos">
         <svg viewBox="0 0 120 120" aria-hidden="true">
           <circle cx="60" cy="60" r="57" fill="none" stroke="#1C3442" stroke-dasharray="2 5"/>
           <circle cx="60" cy="60" r="48" fill="none" stroke="#12232E" stroke-width="6"/>
-          <circle cx="60" cy="60" r="48" fill="none" stroke="#4FE3FF" stroke-width="6" stroke-linecap="round"
-            stroke-dasharray="${(circ * lidos) / 21} ${circ}" transform="rotate(-90 60 60)"/>
-          <circle cx="60" cy="60" r="38" fill="none" stroke="#1C3442"/>
+          ${arco}
         </svg>
-        <div class="anel-centro"><span class="anel-num">${seq}</span><span class="rotulo mudo" style="font-size:10px">${seq === 1 ? 'DIA' : 'DIAS'}</span></div>
+        <div class="anel-centro" aria-hidden="true"><span class="anel-num">${lidos}<small>/${l.caps}</small></span><span class="rotulo mudo" style="font-size:10px">CAPÍTULOS</span></div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
-        <span class="rotulo">Plano ativo</span>
-        <h2 class="titulo">Evangelho de João</h2>
-        <span class="mudo" style="font-size:13px">${lidos} de 21 capítulos · ${pct}%</span>
-        <a class="rotulo" style="font-size:12px;min-height:32px;display:inline-flex;align-items:center" href="#/biblia/${u.livro}/${u.cap}">Continuar leitura →</a>
+      <div style="display:flex;flex-direction:column;gap:6px;min-width:0;flex:1">
+        <span class="rotulo mudo">Lendo agora · ${pct}%</span>
+        <h2 class="titulo">${esc(l.nome)}</h2>
+        <span class="suave" style="font-size:13px">${seq ? `${seq} ${seq === 1 ? 'dia seguido' : 'dias seguidos'} com a Palavra` : 'Leia hoje para começar uma sequência'}</span>
+        <a class="btn" style="flex:0;margin-top:4px" href="#/biblia/${l.id}/${proxCap}">Continuar · cap. ${proxCap}</a>
       </div>
-    </section>
+    </section>`;
 
-    <section class="card hud">
-      <div class="linha"><span class="rotulo">Versículo do dia</span><span class="rotulo mudo">${esc(refTexto(r.livro, r.cap, r.v))}</span></div>
+  tela.innerHTML = `
+  <div class="corpo">
+    <div>
+      <div class="data">${esc(data)}</div>
+      <h1 class="titulo">${saudacao}</h1>
+    </div>
+
+    ${plano}
+
+    <section class="card hud" aria-labelledby="dev-titulo">
+      <div class="linha"><span class="rotulo ambar">Devocional de hoje · 5 min</span><a class="rotulo mudo" href="#/biblia/${r.livro}/${r.cap}/${r.v}">${esc(refTexto(r.livro, r.cap, r.v))}</a></div>
       <p class="versiculo-destaque">“${esc(texto)}”</p>
       <div class="botoes">
         <a class="btn" href="#/biblia/${r.livro}/${r.cap}/${r.v}">Ler capítulo</a>
-        <a class="btn forte" href="#/v/${r.livro}/${r.cap}/${r.v}/original">Cavar mais fundo</a>
+        <a class="btn" href="#/v/${r.livro}/${r.cap}/${r.v}/original">Cavar mais fundo</a>
       </div>
-    </section>
-
-    <section class="card">
-      <div class="linha"><span class="rotulo ambar">Devocional · 5 min</span></div>
-      <h2 class="titulo">${esc(dev.titulo)}</h2>
+      <div class="divisor"></div>
+      <h2 class="titulo" id="dev-titulo">${esc(dev.titulo)}</h2>
       <p class="texto">${esc(dev.reflexao)}</p>
       <p class="texto suave"><b>Para pensar:</b> ${esc(dev.pergunta)}</p>
       <p class="texto suave"><b>Oração:</b> ${esc(dev.oracao)}</p>
-      <button class="btn" id="concluir-dev">${estado.dias.includes(hojeISO()) ? '✓ Devocional de hoje feito' : 'Concluir devocional de hoje'}</button>
+      <button class="btn ${feitoHoje ? '' : 'forte'}" id="concluir-dev" ${feitoHoje ? 'aria-pressed="true"' : ''}>${feitoHoje ? '✓ Devocional de hoje feito' : 'Concluir devocional de hoje'}</button>
     </section>
 
     <div class="grade-2">
-      <a class="tile" href="#/estudar">${icone(ICONES.camadas)}<span>Doutrinas</span></a>
-      <a class="tile" href="#/mapa">${icone(ICONES.mapa)}<span>Mapa</span></a>
       <a class="tile" href="#/credo/niceno">${icone(ICONES.credo)}<span>Credos</span></a>
       <a class="tile" href="#/eu">${icone(ICONES.lapis)}<span>Minhas notas</span></a>
     </div>
   </div>`;
-  document.getElementById('concluir-dev').onclick = (e) => { registrarDia(); e.currentTarget.textContent = '✓ Devocional de hoje feito'; render(); };
+  document.getElementById('concluir-dev').onclick = () => { registrarDia(); render(); };
 }
 
 // ---------- BÍBLIA (leitor) ----------
