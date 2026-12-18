@@ -193,3 +193,67 @@ textarea:focus { border-color: var(--ciano); outline: none; }
   .card.plano { gap: 14px !important; }
   .rotulo { letter-spacing: 1.2px; }
 }
+
+/* ---------- Avaliação de design: ajustes ---------- */
+/* F1: botão principal legível no hover */
+.btn.forte, .btn.forte:hover, a.btn.forte:hover { color: #03141A; }
+.btn.forte:hover { background: var(--ciano-claro); border-color: var(--ciano-claro); }
+.btn .icone { width: 18px; height: 18px; }
+
+/* F2, F5: a Escritura em letra de leitura; títulos equilibrados */
+.escritura, .verso { font-family: 'Noto Serif', Georgia, serif; font-weight: 400; }
+.versiculo-destaque { font-size: 21px; line-height: 1.55; font-weight: 400; letter-spacing: 0; }
+.verso { font-size: 18px; line-height: 1.7; }
+.verso .num, .verso .acoes, .verso .interlinear { font-family: var(--corpo); }
+p, .verso, .definicao { text-wrap: pretty; }
+h1, h2, .titulo { text-wrap: balance; }
+
+/* Plano */
+.linha-plano { flex-direction: row; align-items: center; gap: 18px; }
+.plano-info { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1; }
+.plano-info .btn { flex: 0 0 auto; }
+.anel-rotulo { font-size: 12px; color: var(--suave); margin-top: 2px; }
+.link-sutil { align-self: flex-start; background: none; border: 0; padding: 6px 0; min-height: 32px; color: var(--mudo); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-sutil:hover { color: var(--texto); }
+
+/* F6: dica do "Cavar mais fundo" */
+.dica { margin: 0; font-size: 13px; line-height: 1.5; color: var(--suave); }
+
+/* F3: pergunta e oração recolhidas */
+.mais summary { list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: space-between; color: var(--suave); font-size: 14px; border-top: 1px solid var(--borda); border-bottom: 1px solid var(--borda); }
+.mais summary::-webkit-details-marker { display: none; }
+.mais summary .icone { width: 18px; height: 18px; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.mais[open] summary .icone { transform: rotate(180deg); }
+.mais[open] summary { margin-bottom: 10px; }
+.mais p + p { margin-top: 8px; }
+
+/* F4: fechamento do dia */
+.dia-completo { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid var(--ciano); background: rgba(79,227,255,.08); }
+.dia-completo strong { display: block; font-family: var(--titulo); font-size: 18px; font-weight: 600; }
+.dia-completo span { font-size: 13px; color: var(--suave); }
+.dc-icone { width: 36px; height: 36px; stroke: var(--ciano); stroke-width: 1.8; flex-shrink: 0; }
+.dia-completo.animar { animation: dc-entra .6s cubic-bezier(.16,1,.3,1) both; }
+.dia-completo.animar .dc-icone path { stroke-dasharray: 14; stroke-dashoffset: 14; animation: dc-traco .5s .25s cubic-bezier(.16,1,.3,1) forwards; }
+.dia-completo.animar .dc-icone circle { stroke-dasharray: 57; stroke-dashoffset: 57; animation: dc-traco .6s cubic-bezier(.16,1,.3,1) forwards; }
+@keyframes dc-entra { from { opacity: 0; transform: translateY(6px); box-shadow: 0 0 0 0 rgba(79,227,255,.4); } to { opacity: 1; transform: none; box-shadow: 0 0 0 0 rgba(79,227,255,0); } }
+@keyframes dc-traco { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .dia-completo.animar, .dia-completo.animar .dc-icone * { animation: none; stroke-dashoffset: 0; } }
+
+/* F8: erro com saída */
+.erro { border: 1px solid var(--ambar); background: rgba(255,181,71,.06); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+
+/* Marcadores de cor sem glifos */
+.amostra { width: 12px; height: 12px; display: inline-block; }
+
+/* F12: computador, tela Hoje em duas colunas */
+@media (min-width: 900px) {
+  body.tela-larga .app { max-width: 1040px; }
+  .hoje { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "topo topo" "dev plano" "dev notas"; align-items: start; column-gap: 24px; padding: 32px; }
+  .hoje-topo { grid-area: topo; }
+  .hoje-dev { grid-area: dev; }
+  .hoje-plano { grid-area: plano; }
+  .hoje-notas { grid-area: notas; }
+  .hoje .versiculo-destaque { font-size: 24px; }
+}
+.hoje-notas:empty { display: none; }
+.pular, .pular:hover { color: #03141A; }

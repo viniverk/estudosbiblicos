@@ -16,6 +16,8 @@ const ICONES = {
   lapis: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   livro: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
   credo: '<path d="M7 3h10v18l-5-3-5 3z"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',
+  baixo: '<path d="M6 9l6 6 6-6"/>',
 };
 
 async function carregar(url) {
@@ -117,103 +119,156 @@ const rotas = {
   mapa: telaMapa,
   eu: telaEu,
 };
-const ABA_DA_ROTA = { '': 'hoje', biblia: 'biblia', livros: 'biblia', v: 'estudar', estudar: 'estudar', doutrina: 'estudar', credo: 'estudar', mapa: 'mapa', eu: 'eu' };
+const ABA_DA_ROTA = { '': 'hoje', biblia: 'biblia', livros: 'biblia', v: 'biblia', estudar: 'estudar', doutrina: 'estudar', credo: 'estudar', mapa: 'mapa', eu: 'eu' };
 
 async function render() {
   const partes = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const nome = partes[0] in rotas ? partes[0] : '';
   document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('ativo', a.dataset.aba === ABA_DA_ROTA[nome]));
   if (mapaLeaflet) { mapaLeaflet.remove(); mapaLeaflet = null; }
+  document.body.classList.toggle('tela-larga', nome === '');
   tela.innerHTML = '<div class="carregando">CARREGANDO…</div>';
   try {
     await rotas[nome](...partes.slice(1));
   } catch (e) {
     console.error(e);
-    tela.innerHTML = `<div class="corpo"><div class="vazio">Não foi possível carregar esta tela. Verifique a conexão e tente de novo.</div></div>`;
+    mostrarErro('Esta tela não carregou. Se você está sem internet, abra uma tela que já visitou ou tente de novo quando a conexão voltar.');
   }
   tela.scrollTop = 0;
 }
 
+function mostrarErro(msg, acao = render) {
+  tela.innerHTML = `<div class="corpo"><div class="erro" role="alert"><p class="texto">${esc(msg)}</p><button class="btn forte" id="tentar">Tentar de novo</button></div></div>`;
+  document.getElementById('tentar').onclick = () => acao();
+}
+
 // ---------- HOJE ----------
+let acabouDeConcluir = false;
+function proximoNaoLido(l) {
+  const lidos = new Set(estado.lidos[l.id] || []);
+  for (let c = 1; c <= l.caps; c++) if (!lidos.has(c)) return c;
+  return null;
+}
+
 async function telaHoje() {
   const devs = await carregar('data/conteudo/devocionais.json');
   const inicioAno = new Date(new Date().getFullYear(), 0, 0);
   const diaAno = Math.floor((Date.now() - inicioAno) / 864e5);
   const dev = devs[diaAno % devs.length];
+  const devAmanha = devs[(diaAno + 1) % devs.length];
   const r = parseRef(dev.ref);
+  const rA = parseRef(devAmanha.ref);
   const texto = await textoVerso(r.livro, r.cap, r.v);
   const hora = new Date().getHours();
   const saudacao = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
   const data = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
   const feitoHoje = estado.dias.includes(hojeISO());
   const seq = sequencia();
+  const temHistorico = estado.dias.length || Object.values(estado.lidos).some((a) => a.length);
 
-  // O plano é o livro que a pessoa está lendo agora.
-  const u = estado.ultimo;
-  const l = livro(u.livro) || livro('John');
-  const lidos = (estado.lidos[l.id] || []).length;
-  const pct = Math.round((lidos / l.caps) * 100);
-  const proxCap = Math.min(((estado.lidos[l.id] || []).includes(u.cap) ? u.cap + 1 : u.cap), l.caps);
-  const primeiraVez = !estado.dias.length && !Object.values(estado.lidos).some((a) => a.length);
-  const circ = 2 * Math.PI * 48;
-  const arco = lidos > 0
-    ? `<circle cx="60" cy="60" r="48" fill="none" stroke="#4FE3FF" stroke-width="6" stroke-linecap="round" stroke-dasharray="${Math.max((circ * lidos) / l.caps, 6)} ${circ}" transform="rotate(-90 60 60)"/>`
-    : '';
+  // Plano de leitura: escolhido pela pessoa e fixo. Quem já usava o app herda o último livro lido.
+  if (!estado.plano && temHistorico) {
+    const maisLido = Object.entries(estado.lidos).sort((x, y) => y[1].length - x[1].length)[0];
+    estado.plano = maisLido && maisLido[1].length ? maisLido[0] : estado.ultimo.livro;
+    salvar();
+  }
+  const l = estado.plano && livro(estado.plano);
 
-  const plano = primeiraVez ? `
+  let plano;
+  if (!l) {
+    plano = `
     <section class="card plano">
-      <span class="rotulo">Comece por aqui</span>
-      <h2 class="titulo">Evangelho de João</h2>
+      <h2 class="titulo">Comece pelo Evangelho de João</h2>
       <p class="texto suave">21 capítulos, um por dia. Em três semanas você conhece Jesus pelos olhos do discípulo amado.</p>
-      <a class="btn forte" href="#/biblia/John/1">Começar a leitura</a>
-    </section>` : `
-    <section class="card plano" style="flex-direction:row;align-items:center;gap:18px">
-      <div class="anel" role="img" aria-label="${lidos} de ${l.caps} capítulos lidos">
+      <button class="btn forte" id="comecar-plano">Começar a leitura</button>
+    </section>`;
+  } else {
+    const lidos = (estado.lidos[l.id] || []).length;
+    const prox = proximoNaoLido(l);
+    const circ = 2 * Math.PI * 48;
+    const arco = lidos > 0
+      ? `<circle cx="60" cy="60" r="48" fill="none" stroke="#4FE3FF" stroke-width="6" stroke-linecap="round" stroke-dasharray="${Math.max((circ * lidos) / l.caps, 6)} ${circ}" transform="rotate(-90 60 60)"/>`
+      : '';
+    plano = `
+    <section class="card plano linha-plano">
+      <div class="anel" role="img" aria-label="${lidos} de ${l.caps} capítulos de ${esc(l.nome)} lidos">
         <svg viewBox="0 0 120 120" aria-hidden="true">
           <circle cx="60" cy="60" r="57" fill="none" stroke="#1C3442" stroke-dasharray="2 5"/>
           <circle cx="60" cy="60" r="48" fill="none" stroke="#12232E" stroke-width="6"/>
           ${arco}
         </svg>
-        <div class="anel-centro" aria-hidden="true"><span class="anel-num">${lidos}<small>/${l.caps}</small></span><span class="rotulo mudo" style="font-size:10px">CAPÍTULOS</span></div>
+        <div class="anel-centro" aria-hidden="true"><span class="anel-num">${lidos}<small>/${l.caps}</small></span><span class="anel-rotulo">capítulos</span></div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:6px;min-width:0;flex:1">
-        <span class="rotulo mudo">Lendo agora · ${pct}%</span>
+      <div class="plano-info">
         <h2 class="titulo">${esc(l.nome)}</h2>
         <span class="suave" style="font-size:13px">${seq ? `${seq} ${seq === 1 ? 'dia seguido' : 'dias seguidos'} com a Palavra` : 'Leia hoje para começar uma sequência'}</span>
-        <a class="btn" style="flex:0;margin-top:4px" href="#/biblia/${l.id}/${proxCap}">Continuar · cap. ${proxCap}</a>
+        ${prox
+          ? `<a class="btn" href="#/biblia/${l.id}/${prox}">Ler capítulo ${prox}</a>`
+          : `<span class="texto" style="color:var(--ciano)">Plano concluído</span>`}
+        <a class="link-sutil" href="#/livros/${l.id}">${prox ? 'Trocar plano' : 'Escolher o próximo livro'}</a>
       </div>
     </section>`;
+  }
+
+  const primeiraCamada = !estado.usouCamadas;
+  const fechamento = feitoHoje ? `
+      <div class="dia-completo${acabouDeConcluir ? ' animar' : ''}" role="status">
+        <svg class="icone dc-icone" viewBox="0 0 24 24" aria-hidden="true">${ICONES.check}</svg>
+        <div>
+          <strong>Dia completo</strong>
+          <span>${seq} ${seq === 1 ? 'dia seguido' : 'dias seguidos'} com a Palavra</span>
+        </div>
+      </div>
+      <p class="texto suave">Até amanhã. O próximo devocional é “${esc(devAmanha.titulo)}”, em ${esc(refTexto(rA.livro, rA.cap, rA.v))}.</p>
+      <button class="link-sutil" id="desfazer-dev">Desfazer</button>`
+    : `<button class="btn forte" id="concluir-dev">Concluir devocional de hoje</button>`;
+  acabouDeConcluir = false;
+
+  const notas = Object.entries(estado.notas).slice(-3).reverse();
+  const blocoNotas = notas.length ? `
+    <section class="card notas-recentes">
+      <h2 class="titulo" style="font-size:16px">Suas anotações recentes</h2>
+      <div class="lista-link">${notas.map(([ref, t]) => { const p = parseRef(ref); return `<a href="#/v/${p.livro}/${p.cap}/${p.v}/notas"><span><span class="ref-link">${esc(refTexto(p.livro, p.cap, p.v))}</span><small>${esc(t.length > 90 ? t.slice(0, 90) + '…' : t)}</small></span>${icone(ICONES.avancar)}</a>`; }).join('')}</div>
+    </section>` : '';
 
   tela.innerHTML = `
-  <div class="corpo">
-    <div>
+  <div class="corpo hoje">
+    <div class="hoje-topo">
       <div class="data">${esc(data)}</div>
       <h1 class="titulo">${saudacao}</h1>
     </div>
 
-    ${plano}
-
-    <section class="card hud" aria-labelledby="dev-titulo">
-      <div class="linha"><span class="rotulo ambar">Devocional de hoje · 5 min</span><a class="rotulo mudo" href="#/biblia/${r.livro}/${r.cap}/${r.v}">${esc(refTexto(r.livro, r.cap, r.v))}</a></div>
-      <p class="versiculo-destaque">“${esc(texto)}”</p>
+    <section class="card hud hoje-dev" aria-labelledby="dev-titulo">
+      <div class="linha"><span class="rotulo ambar">Devocional de hoje · 5 min</span><span class="rotulo mudo">${esc(refTexto(r.livro, r.cap, r.v))}</span></div>
+      <p class="versiculo-destaque escritura">“${esc(texto)}”</p>
       <div class="botoes">
-        <a class="btn" href="#/biblia/${r.livro}/${r.cap}/${r.v}">Ler capítulo</a>
+        <a class="btn" href="#/biblia/${r.livro}/${r.cap}/${r.v}">Ler ${esc(refTexto(r.livro, r.cap))}</a>
         <a class="btn" href="#/v/${r.livro}/${r.cap}/${r.v}/original">Cavar mais fundo</a>
       </div>
+      ${primeiraCamada ? '<p class="dica">“Cavar mais fundo” abre o hebraico ou grego do versículo, a origem de cada palavra, o contexto, os lugares e a doutrina.</p>' : ''}
       <div class="divisor"></div>
       <h2 class="titulo" id="dev-titulo">${esc(dev.titulo)}</h2>
       <p class="texto">${esc(dev.reflexao)}</p>
-      <p class="texto suave"><b>Para pensar:</b> ${esc(dev.pergunta)}</p>
-      <p class="texto suave"><b>Oração:</b> ${esc(dev.oracao)}</p>
-      <button class="btn ${feitoHoje ? '' : 'forte'}" id="concluir-dev" ${feitoHoje ? 'aria-pressed="true"' : ''}>${feitoHoje ? '✓ Devocional de hoje feito' : 'Concluir devocional de hoje'}</button>
+      <details class="mais">
+        <summary>Pergunta e oração ${icone(ICONES.baixo)}</summary>
+        <p class="texto suave"><b>Para pensar:</b> ${esc(dev.pergunta)}</p>
+        <p class="texto suave"><b>Oração:</b> ${esc(dev.oracao)}</p>
+      </details>
+      ${fechamento}
     </section>
 
-    <div class="grade-2">
-      <a class="tile" href="#/credo/niceno">${icone(ICONES.credo)}<span>Credos</span></a>
-      <a class="tile" href="#/eu">${icone(ICONES.lapis)}<span>Minhas notas</span></a>
-    </div>
+    <div class="hoje-plano">${plano}</div>
+
+    <div class="hoje-notas">${blocoNotas}</div>
   </div>`;
-  document.getElementById('concluir-dev').onclick = () => { registrarDia(); render(); };
+
+  document.getElementById('comecar-plano')?.addEventListener('click', () => {
+    estado.plano = 'John'; salvar(); location.hash = '#/biblia/John/1';
+  });
+  document.getElementById('concluir-dev')?.addEventListener('click', () => { registrarDia(); acabouDeConcluir = true; telaHoje(); });
+  document.getElementById('desfazer-dev')?.addEventListener('click', () => {
+    estado.dias = estado.dias.filter((d) => d !== hojeISO()); salvar(); telaHoje();
+  });
 }
 
 // ---------- BÍBLIA (leitor) ----------
@@ -269,7 +324,7 @@ async function telaBiblia(livroId, capS, vS) {
   </header>
   <div class="versos">${htmlVersos}</div>
   <div class="fim-cap botoes">
-    <button class="btn${lido ? '' : ' forte'}" id="marcar-lido">${lido ? '✓ Capítulo lido' : 'Marcar capítulo como lido'}</button>
+    <button class="btn${lido ? '' : ' forte'}" id="marcar-lido" aria-pressed="${lido}">${lido ? `${icone(ICONES.check)} Capítulo lido` : 'Marcar capítulo como lido'}</button>
     ${prox ? `<a class="btn" href="${prox}">Próximo →</a>` : ''}
   </div>
   <p class="credito">Bíblia Livre (BLIVRE) © 2018 Diego Santos, Mario Sérgio e Marco Teles — CC BY 4.0 BR.${interlinear ? ` ${heb ? 'Hebraico' : 'Grego'}: STEPBible.org (Tyndale House), CC BY 4.0.` : ''}</p>`;
@@ -308,9 +363,9 @@ function acoesVerso(livroId, cap, n) {
     <a class="chip" href="${base}/lugares">Lugar</a>
     <a class="chip ambar" href="${base}/doutrina">Doutrina</a>
     <a class="chip" href="${base}/notas" aria-label="Anotar">${icone(ICONES.lapis).replace('class="icone"', 'class="icone" style="width:14px;height:14px"')} Nota</a>
-    <button class="chip" data-marca="ambar" data-ref="${ref}" aria-label="Marcar em âmbar" style="border-color:var(--ambar)">■</button>
-    <button class="chip" data-marca="ciano" data-ref="${ref}" aria-label="Marcar em ciano" style="border-color:var(--ciano);color:var(--ciano)">■</button>
-    <button class="chip" data-marca="verde" data-ref="${ref}" aria-label="Marcar em verde" style="border-color:#6EE7A8;color:#6EE7A8">■</button>
+    <button class="chip" data-marca="ambar" data-ref="${ref}" aria-label="Marcar em âmbar"><span class="amostra" style="background:var(--ambar)"></span></button>
+    <button class="chip" data-marca="ciano" data-ref="${ref}" aria-label="Marcar em ciano"><span class="amostra" style="background:var(--ciano)"></span></button>
+    <button class="chip" data-marca="verde" data-ref="${ref}" aria-label="Marcar em verde"><span class="amostra" style="background:#6EE7A8"></span></button>
   </div>`;
 }
 
@@ -327,12 +382,16 @@ async function telaLivros(livroId) {
     <div class="linha"><h1 class="titulo">Escolha o livro</h1><a class="btn-icone" href="#/biblia" aria-label="Voltar">${icone(ICONES.voltar)}</a></div>
     <section class="card hud">
       <span class="rotulo">${esc(l.nome)} · capítulos</span>
+      ${estado.plano === atual
+        ? '<span class="suave" style="font-size:13px">Este é o seu plano de leitura.</span>'
+        : `<button class="btn" id="usar-plano">Usar ${esc(l.nome)} como plano de leitura</button>`}
       <div class="lista-caps">${Array.from({ length: l.caps }, (_, i) => `<a href="#/biblia/${atual}/${i + 1}" class="${lidos.has(i + 1) ? 'lido' : ''}">${i + 1}</a>`).join('')}</div>
     </section>
     ${bloco('OT', 'Antigo Testamento')}
     ${bloco('NT', 'Novo Testamento')}
   </div>`;
   tela.querySelectorAll('[data-livro]').forEach((b) => b.onclick = () => { location.hash = `#/livros/${b.dataset.livro}`; });
+  document.getElementById('usar-plano')?.addEventListener('click', () => { estado.plano = atual; salvar(); location.hash = '#/'; });
 }
 
 // ---------- CAMADAS de um versículo ----------
@@ -342,6 +401,7 @@ async function telaCamadas(livroId, capS, vS, aba = 'original') {
   if (!l) { location.hash = '#/biblia'; return; }
   const cap = Number(capS), v = Number(vS);
   const ref = `${livroId}.${cap}.${v}`;
+  if (!estado.usouCamadas) { estado.usouCamadas = true; salvar(); }
   const texto = await textoVerso(livroId, cap, v);
   const abas = [['original', 'Original'], ['contexto', 'Contexto'], ['lugares', 'Lugares'], ['doutrina', 'Doutrina'], ['notas', 'Notas']];
   const conteudo = {
@@ -354,7 +414,7 @@ async function telaCamadas(livroId, capS, vS, aba = 'original') {
       <a class="btn-icone" href="#/biblia/${livroId}/${cap}/${v}" aria-label="Voltar ao texto">${icone(ICONES.voltar)}</a>
       <div style="min-width:0">
         <span class="rotulo">Análise · ${esc(refTexto(livroId, cap, v))}</span>
-        <p class="texto" style="margin-top:4px">${esc(texto)}</p>
+        <p class="texto escritura" style="margin-top:4px">${esc(texto)}</p>
       </div>
     </div>
     <nav class="abas" aria-label="Camadas">${abas.map(([id, nome]) => `<a href="#/v/${livroId}/${cap}/${v}/${id}" class="${id === aba ? 'ativo' : ''}" ${id === aba ? 'aria-current="page"' : ''}>${nome}</a>`).join('')}</nav>
@@ -515,7 +575,7 @@ async function camadaNotas(alvo, { ref, livroId, cap, v }) {
       const val = ta.value.trim();
       if (val) estado.notas[ref] = val; else delete estado.notas[ref];
       salvar();
-      document.getElementById('nota-status').textContent = 'Salvo ✓';
+      document.getElementById('nota-status').textContent = 'Salvo';
     }, 400);
   };
 }
@@ -698,7 +758,7 @@ function alertaSimples(msg) {
   try {
     LIVROS = await carregar('data/livros.json');
   } catch {
-    tela.innerHTML = '<div class="corpo"><div class="vazio">Não foi possível carregar os dados. Verifique a conexão.</div></div>';
+    mostrarErro('O app não conseguiu carregar a lista de livros. Verifique a internet e tente de novo.', () => location.reload());
     return;
   }
   window.addEventListener('hashchange', render);
