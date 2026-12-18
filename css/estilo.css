@@ -176,3 +176,20 @@ textarea:focus { border-color: var(--ciano); outline: none; }
 .etim-item { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
 .etim-lema { font-family: 'Noto Serif', serif; font-size: 20px; color: var(--ambar); }
 .etim-tipo { font-family: var(--mono); font-size: 11px; color: var(--ambar); letter-spacing: .5px; }
+
+/* Hoje */
+.data { font-size: 13px; color: var(--mudo); }
+.data::first-letter { text-transform: uppercase; }
+.anel-num small { font-size: 15px; color: var(--mudo); font-weight: 500; }
+.divisor { height: 1px; background: var(--borda); margin: 4px 0; }
+.card.plano .btn { width: 100%; }
+.btn { white-space: nowrap; }
+.linha .rotulo { white-space: nowrap; }
+@media (max-width: 380px) {
+  .corpo { padding: 16px; }
+  .btn { padding: 0 8px; font-size: 13px; }
+  .anel, .anel svg { width: 96px; height: 96px; }
+  .anel-num { font-size: 24px; }
+  .card.plano { gap: 14px !important; }
+  .rotulo { letter-spacing: 1.2px; }
+}
